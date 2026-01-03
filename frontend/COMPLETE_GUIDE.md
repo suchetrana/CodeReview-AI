@@ -1,6 +1,6 @@
-# \ud83d\ude80 CodeReview AI - Complete Setup & Usage Guide
+# CodeReview AI - Complete Setup & Usage Guide
 
-## \ud83c\udf89 What You've Built
+## What You've Built
 
 A professional browser extension that provides **FAANG-level code reviews** using Claude AI. It works on all major coding platforms and gives you instant feedback on:
 
