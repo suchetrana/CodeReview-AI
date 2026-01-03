@@ -1,70 +1,224 @@
-# Getting Started with Create React App
+# CodeReview AI - Browser Extension
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+## 🚀 FAANG-Level Code Analysis Extension
 
-## Available Scripts
+A powerful browser extension that provides instant AI-powered code reviews using Claude AI, designed to help you write production-ready code that meets FAANG interview standards.
 
-In the project directory, you can run:
+## ✨ Features
 
-### `npm start`
+- **🔍 Smart Code Detection**: Automatically detects code on popular coding platforms
+- **⚡ Instant Analysis**: Get real-time code reviews with a single click
+- **📊 Complexity Analysis**: Time and space complexity analysis
+- **🎯 FAANG Standards**: Reviews aligned with top tech company interview standards
+- **💡 Optimization Suggestions**: Actionable recommendations to improve your code
+- **❓ Follow-up Questions**: Common interview questions related to your solution
+- **📈 Review History**: Track your progress over time
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in your browser.
+## 🌐 Supported Platforms
 
-The page will reload when you make changes.\
-You may also see any lint errors in the console.
+- LeetCode
+- HackerRank
+- CodeForces
+- CodeChef
+- AtCoder
+- TopCoder
+- Exercism
+- HackerEarth
 
-### `npm test`
+## 🛠️ Installation
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+### Chrome/Edge
 
-### `npm run build`
+1. **Build the extension**:
+   ```bash
+   cd /app/frontend
+   yarn build
+   ```
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
+2. **Load in Chrome**:
+   - Open Chrome and navigate to `chrome://extensions/`
+   - Enable "Developer mode" (toggle in top right)
+   - Click "Load unpacked"
+   - Select the `/app/frontend/build` directory
 
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
+3. **Configure API Key**:
+   - Click the extension icon in your toolbar
+   - Go to "Settings" tab
+   - Enter your Claude API key from https://console.anthropic.com/settings/keys
+   - Click "Save API Key"
 
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
+### Firefox
 
-### `npm run eject`
+1. **Build the extension**:
+   ```bash
+   cd /app/frontend
+   yarn build
+   ```
 
-**Note: this is a one-way operation. Once you `eject`, you can't go back!**
+2. **Load in Firefox**:
+   - Open Firefox and navigate to `about:debugging#/runtime/this-firefox`
+   - Click "Load Temporary Add-on"
+   - Navigate to `/app/frontend/build` and select `manifest.json`
 
-If you aren't satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
+3. **Configure API Key**: Same as Chrome instructions above
 
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you're on your own.
+## 📖 How to Use
 
-You don't have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn't feel obligated to use this feature. However we understand that this tool wouldn't be useful if you couldn't customize it when you are ready for it.
+1. **Visit a Coding Platform**: Navigate to any supported platform (e.g., LeetCode)
 
-## Learn More
+2. **Write Your Code**: Solve a problem using JavaScript in the code editor
 
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
+3. **Click the Lightning Button**: 
+   - A floating ⚡ button appears in the bottom-right corner
+   - Click it to open the review panel
 
-To learn React, check out the [React documentation](https://reactjs.org/).
+4. **Analyze Your Code**:
+   - Click "🚀 Analyze My Code" button
+   - Wait 10-15 seconds for AI analysis
+   - Review the comprehensive feedback
 
-### Code Splitting
+## 🎨 Design Philosophy
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/code-splitting](https://facebook.github.io/create-react-app/docs/code-splitting)
+The extension features a modern, developer-focused design:
 
-### Analyzing the Bundle Size
+- **Color System**: Purple/blue/cyan palette optimized for dark mode
+- **Typography**: IBM Plex Mono for code, Space Grotesk for UI
+- **Glassmorphism**: Frosted glass effects with backdrop blur
+- **Smooth Animations**: Subtle transitions and micro-interactions
+- **Accessibility**: WCAG AA compliant contrast ratios
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size](https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size)
+## 🔒 Privacy & Security
 
-### Making a Progressive Web App
+- API keys are stored locally in your browser (chrome.storage.sync)
+- Code is only sent to Claude API when you explicitly click "Analyze"
+- No data is stored on external servers (except Claude's processing)
+- Review history is stored locally in your browser
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app](https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app)
+## 🧪 Development
 
-### Advanced Configuration
+### Project Structure
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/advanced-configuration](https://facebook.github.io/create-react-app/docs/advanced-configuration)
+```
+/app/frontend/
+├── public/
+│   ├── manifest.json       # Extension manifest (Chrome v3)
+│   ├── background.js       # Service worker for API calls
+│   ├── content.js         # Content script for platform integration
+│   ├── content.css        # Styles for injected UI
+│   └── index.html         # Popup HTML
+├── src/
+│   ├── App.js             # Main popup UI component
+│   ├── index.js           # React entry point
+│   ├── index.css          # Design system & global styles
+│   └── components/        # Shadcn UI components
+└── tailwind.config.js     # Tailwind configuration
+```
 
-### Deployment
+### Local Development
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/deployment](https://facebook.github.io/create-react-app/docs/deployment)
+```bash
+# Install dependencies
+cd /app/frontend
+yarn install
 
-### `npm run build` fails to minify
+# Start development server (for popup UI testing)
+yarn start
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify](https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify)
+# Build for production
+yarn build
+
+# The extension files will be in /app/frontend/build
+```
+
+### Testing
+
+1. **Popup UI**: Run `yarn start` and test at http://localhost:3000
+2. **Extension**: Load unpacked extension in Chrome and test on coding platforms
+3. **Content Script**: Check browser console on coding platforms for logs
+
+## 🤖 API Configuration
+
+The extension uses Claude 3.5 Sonnet for code analysis:
+
+- **Model**: `claude-3-5-sonnet-20241022`
+- **Max Tokens**: 4096
+- **Endpoint**: `https://api.anthropic.com/v1/messages`
+
+## 📝 What You Get in Each Review
+
+### Time Complexity
+- Big O notation (e.g., O(n), O(log n))
+- Detailed explanation of analysis
+
+### Space Complexity
+- Memory usage in Big O notation
+- Explanation of space requirements
+
+### Code Quality Score
+- 0-100 rating
+- List of strengths
+- List of areas to improve
+
+### Optimization Suggestions
+- Specific improvements with code examples
+- Impact assessment (time/space savings)
+- Implementation difficulty
+
+### Follow-up Questions
+- Common interview questions about your approach
+- Edge cases to consider
+- Alternative solutions to discuss
+
+### FAANG Interview Tips
+- Best practices for technical interviews
+- Communication strategies
+- Common pitfalls to avoid
+
+## 🐛 Troubleshooting
+
+### Extension Not Working
+
+1. **Check API Key**: Verify it's correctly entered in Settings
+2. **Check Console**: Open browser DevTools → Console for error messages
+3. **Reload Extension**: Go to chrome://extensions and click reload
+4. **Check Permissions**: Ensure extension has access to the coding platform
+
+### Code Not Detected
+
+1. **Supported Platform**: Verify you're on a supported platform
+2. **Page Loaded**: Wait for the page to fully load
+3. **Editor Visible**: Ensure the code editor is visible on the page
+4. **Refresh Page**: Try reloading the platform page
+
+### Analysis Fails
+
+1. **API Key Valid**: Check if your Claude API key is active
+2. **API Credits**: Verify you have API credits remaining
+3. **Network**: Check your internet connection
+4. **Code Length**: Very long code (>10000 chars) may timeout
+
+## 🚀 Future Enhancements
+
+- [ ] Support for more languages (Python, Java, C++, etc.)
+- [ ] Real-time code suggestions as you type
+- [ ] Code comparison with optimal solutions
+- [ ] Integration with GitHub Copilot
+- [ ] Export reviews as PDF/Markdown
+- [ ] Collaborative review sessions
+- [ ] Custom review templates
+- [ ] Performance benchmarking
+
+## 📄 License
+
+MIT License - Feel free to use and modify!
+
+## 🙏 Acknowledgments
+
+- **Anthropic Claude**: Powering the AI analysis
+- **Shadcn UI**: Beautiful React components
+- **Tailwind CSS**: Utility-first styling
+- **Lucide Icons**: Clean, consistent icons
+
+---
+
+**Built with ❤️ for developers who want to level up their coding skills**

@@ -1,0 +1,12 @@
+/* Content Script Styles - Injected into coding platforms */
+
+#codereview-ai-panel * {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+#codereview-ai-panel {
+  font-family: 'Space Grotesk', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  color: #e5e7eb;
+}
