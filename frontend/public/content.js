@@ -411,11 +411,28 @@
     const config = getPlatformConfig();
     const problemTitle = config ? config.getProblemTitle() : 'Coding Problem';
     
+    // Detect language
+    let language = 'javascript';
+    if (config && config.getLanguage) {
+      language = config.getLanguage();
+    }
+    // Fallback: detect from code content
+    if (language === 'javascript') {
+      language = detectLanguageFromCode(code);
+    }
+    
+    const languageNames = {
+      'javascript': 'JavaScript',
+      'python': 'Python',
+      'java': 'Java',
+      'cpp': 'C++'
+    };
+    
     // Show loading state
     content.innerHTML = `
       <div class="cr-loading">
         <div class="cr-spinner"></div>
-        <div class="cr-text">Analyzing your code with Claude AI...</div>
+        <div class="cr-text">Analyzing your ${languageNames[language] || language} code with Claude AI...</div>
         <div class="cr-text" style="margin-top: 8px; font-size: 12px; opacity: 0.7;">This may take 10-15 seconds</div>
       </div>
     `;
@@ -425,11 +442,11 @@
       chrome.runtime.sendMessage({
         action: 'analyzeCode',
         code: code,
-        language: 'javascript',
+        language: language,
         problemTitle: problemTitle
       }, (response) => {
         if (response.success) {
-          displayAnalysis(response.data);
+          displayAnalysis(response.data, languageNames[language] || language);
         } else {
           showError(response.error || 'Analysis failed');
         }
