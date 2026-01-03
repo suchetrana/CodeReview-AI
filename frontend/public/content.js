@@ -7,27 +7,86 @@
   let reviewPanel = null;
   let isAnalyzing = false;
   
+  // Language detection mapping
+  const languageMap = {
+    'javascript': ['javascript', 'js', 'node', 'nodejs'],
+    'python': ['python', 'python3', 'py', 'pypy'],
+    'java': ['java', 'java8', 'java11', 'java17'],
+    'cpp': ['c++', 'cpp', 'c++11', 'c++14', 'c++17', 'c++20', 'gnu c++']
+  };
+  
   // Platform-specific selectors
   const platformConfig = {
     'leetcode.com': {
       codeSelector: '.view-lines',
       submitButtonSelector: '[data-e2e-locator="console-submit-button"]',
       languageSelector: '.rounded.items-center.whitespace-nowrap',
-      getProblemTitle: () => document.querySelector('[data-cy="question-title"]')?.textContent || 'LeetCode Problem'
+      getProblemTitle: () => document.querySelector('[data-cy="question-title"]')?.textContent || 'LeetCode Problem',
+      getLanguage: () => {
+        const langElement = document.querySelector('[class*="lang"]');
+        return detectLanguageFromText(langElement?.textContent || '');
+      }
     },
     'hackerrank.com': {
       codeSelector: '.CodeMirror-code',
       submitButtonSelector: '.hr-monaco-submit',
       languageSelector: '.select-language',
-      getProblemTitle: () => document.querySelector('.challenge-heading h1')?.textContent || 'HackerRank Challenge'
+      getProblemTitle: () => document.querySelector('.challenge-heading h1')?.textContent || 'HackerRank Challenge',
+      getLanguage: () => {
+        const langElement = document.querySelector('.select-language');
+        return detectLanguageFromText(langElement?.value || langElement?.textContent || '');
+      }
     },
     'codeforces.com': {
       codeSelector: '.CodeMirror-code',
       submitButtonSelector: 'input[type="submit"]',
       languageSelector: 'select[name="programTypeId"]',
-      getProblemTitle: () => document.querySelector('.problem-statement .title')?.textContent || 'Codeforces Problem'
+      getProblemTitle: () => document.querySelector('.problem-statement .title')?.textContent || 'Codeforces Problem',
+      getLanguage: () => {
+        const langElement = document.querySelector('select[name="programTypeId"]');
+        return detectLanguageFromText(langElement?.options[langElement.selectedIndex]?.text || '');
+      }
     }
   };
+  
+  // Detect language from text
+  function detectLanguageFromText(text) {
+    const lowerText = text.toLowerCase();
+    
+    for (const [lang, keywords] of Object.entries(languageMap)) {
+      if (keywords.some(keyword => lowerText.includes(keyword))) {
+        return lang;
+      }
+    }
+    
+    // Fallback: try to detect from code patterns
+    return 'javascript'; // Default
+  }
+  
+  // Detect language from code content
+  function detectLanguageFromCode(code) {
+    // Python indicators
+    if (/\bdef\s+\w+\s*\(/.test(code) || /\bimport\s+\w+/.test(code) || /:\s*$\n\s{4}/m.test(code)) {
+      return 'python';
+    }
+    
+    // Java indicators
+    if (/\bpublic\s+class\s+\w+/.test(code) || /\bpublic\s+static\s+void\s+main/.test(code) || /System\.out\.println/.test(code)) {
+      return 'java';
+    }
+    
+    // C++ indicators
+    if (/#include\s*<.*>/.test(code) || /\bstd::/.test(code) || /\bcout\s*<</.test(code) || /\bcin\s*>>/.test(code)) {
+      return 'cpp';
+    }
+    
+    // JavaScript indicators (default)
+    if (/\bfunction\s+\w+\s*\(/.test(code) || /\bconst\s+\w+\s*=/.test(code) || /\blet\s+\w+/.test(code) || /console\.log/.test(code)) {
+      return 'javascript';
+    }
+    
+    return 'javascript'; // Default fallback
+  }
   
   // Get current platform config
   function getPlatformConfig() {
