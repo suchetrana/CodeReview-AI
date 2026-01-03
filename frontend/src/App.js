@@ -23,6 +23,7 @@ function App() {
   useEffect(() => {
     // Load API key and history
     loadSettings();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const loadSettings = () => {
