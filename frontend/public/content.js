@@ -459,7 +459,7 @@
   }
   
   // Display analysis results
-  function displayAnalysis(analysis) {
+  function displayAnalysis(analysis, languageName) {
     const content = document.getElementById('cr-content');
     
     let strengthsHTML = '';
@@ -506,7 +506,7 @@
     if (analysis.followUpQuestions?.length > 0) {
       followUpHTML = `
         <div class="cr-section">
-          <div class="cr-section-title">💭 Follow-up Questions</div>
+          <div class="cr-section-title">💬 Follow-up Questions</div>
           <ul class="cr-list">
             ${analysis.followUpQuestions.map(q => `<li>${q}</li>`).join('')}
           </ul>
@@ -529,11 +529,16 @@
     const ratingBadgeClass = analysis.overallRating === 'Excellent' ? 'success' : 
                               analysis.overallRating === 'Good' ? '' : 'warning';
     
+    const languageBadge = languageName ? `<div class="cr-badge" style="margin-left: 8px; background: rgba(59, 130, 246, 0.2); color: #3b82f6; border-color: rgba(59, 130, 246, 0.3);">${languageName}</div>` : '';
+    
     content.innerHTML = `
       <div class="cr-section">
         <div class="cr-section-title">📊 Overall Rating</div>
-        <div class="cr-badge ${ratingBadgeClass}" style="font-size: 14px; padding: 6px 16px;">
-          ${analysis.overallRating || 'Good'}
+        <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+          <div class="cr-badge ${ratingBadgeClass}" style="font-size: 14px; padding: 6px 16px;">
+            ${analysis.overallRating || 'Good'}
+          </div>
+          ${languageBadge}
         </div>
         <div class="cr-text" style="margin-top: 12px;">${analysis.summary || ''}</div>
       </div>
