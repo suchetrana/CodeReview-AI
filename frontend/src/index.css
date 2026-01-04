@@ -2,137 +2,70 @@
 @tailwind components;
 @tailwind utilities;
 
-@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap');
+/* Clean, Minimal Typography - Inter for UI, JetBrains Mono for code */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
 
 body {
     margin: 0;
-    font-family: 'Space Grotesk', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+    letter-spacing: -0.011em;
 }
 
-code, pre {
-    font-family: 'IBM Plex Mono', source-code-pro, Menlo, Monaco, Consolas, 'Courier New', monospace;
+code, pre, .mono {
+    font-family: 'JetBrains Mono', 'SF Mono', Consolas, monospace;
+    font-feature-settings: 'liga' 1, 'calt' 1;
 }
 
 @layer base {
     :root {
-        /* Developer Tool Color System - Light Mode */
-        --background: 220 20% 97%;
-        --foreground: 222 47% 11%;
-        --card: 0 0% 100%;
-        --card-foreground: 222 47% 11%;
-        --popover: 0 0% 100%;
-        --popover-foreground: 222 47% 11%;
+        /* 
+         * MINIMAL DARK THEME
+         * Neutral base with single warm accent (amber/gold)
+         * No gradients. No glows. Just clean contrast.
+         */
         
-        /* Primary: Deep Purple - Code keywords */
-        --primary: 262 52% 47%;
-        --primary-foreground: 0 0% 100%;
-        --primary-glow: 262 70% 60%;
+        /* Base - True dark, not blue-tinted */
+        --background: 0 0% 7%;
+        --foreground: 0 0% 93%;
         
-        /* Secondary: Electric Cyan - Highlights */
-        --secondary: 187 85% 53%;
-        --secondary-foreground: 222 47% 11%;
+        /* Surfaces - Subtle layering */
+        --card: 0 0% 10%;
+        --card-foreground: 0 0% 93%;
+        --popover: 0 0% 12%;
+        --popover-foreground: 0 0% 93%;
         
-        /* Accent: Bright Blue - Interactive elements */
-        --accent: 217 91% 60%;
-        --accent-foreground: 0 0% 100%;
+        /* Primary - Warm amber accent (single accent color) */
+        --primary: 43 96% 56%;
+        --primary-foreground: 0 0% 7%;
         
-        /* Success: Emerald - Optimized code */
-        --success: 142 71% 45%;
+        /* Secondary - Soft neutral */
+        --secondary: 0 0% 15%;
+        --secondary-foreground: 0 0% 70%;
+        
+        /* Accent - Same as primary for consistency */
+        --accent: 43 96% 56%;
+        --accent-foreground: 0 0% 7%;
+        
+        /* Semantic - Muted, not screaming */
+        --success: 142 50% 45%;
         --success-foreground: 0 0% 100%;
+        --warning: 38 80% 50%;
+        --warning-foreground: 0 0% 7%;
+        --destructive: 0 60% 50%;
+        --destructive-foreground: 0 0% 100%;
         
-        /* Warning: Amber - Complexity warnings */
-        --warning: 38 92% 50%;
-        --warning-foreground: 222 47% 11%;
+        /* Muted */
+        --muted: 0 0% 13%;
+        --muted-foreground: 0 0% 50%;
         
-        /* Muted backgrounds */
-        --muted: 220 20% 95%;
-        --muted-foreground: 222 20% 45%;
+        /* Borders - Barely there */
+        --border: 0 0% 18%;
+        --input: 0 0% 15%;
+        --ring: 43 96% 56%;
         
-        --destructive: 0 84% 60%;
-        --destructive-foreground: 0 0% 98%;
-        --border: 220 13% 88%;
-        --input: 220 13% 88%;
-        --ring: 262 52% 47%;
-        
-        /* Code-specific colors */
-        --code-bg: 222 47% 11%;
-        --code-text: 220 20% 97%;
-        --code-comment: 218 20% 65%;
-        --code-string: 142 71% 45%;
-        --code-keyword: 262 70% 60%;
-        --code-function: 187 85% 53%;
-        
-        --radius: 0.75rem;
-        
-        /* Gradients */
-        --gradient-primary: linear-gradient(135deg, hsl(262 52% 47%), hsl(217 91% 60%));
-        --gradient-accent: linear-gradient(135deg, hsl(187 85% 53%), hsl(262 70% 60%));
-        --gradient-subtle: linear-gradient(180deg, hsl(220 20% 99%), hsl(220 20% 95%));
-        
-        /* Shadows */
-        --shadow-sm: 0 1px 2px 0 hsl(222 47% 11% / 0.05);
-        --shadow-md: 0 4px 6px -1px hsl(222 47% 11% / 0.1), 0 2px 4px -1px hsl(222 47% 11% / 0.06);
-        --shadow-lg: 0 10px 15px -3px hsl(222 47% 11% / 0.1), 0 4px 6px -2px hsl(222 47% 11% / 0.05);
-        --shadow-glow: 0 0 30px hsl(262 70% 60% / 0.3);
-        --shadow-glow-cyan: 0 0 30px hsl(187 85% 53% / 0.3);
-        
-        /* Animations */
-        --transition-smooth: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-        --transition-bounce: 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55);
-    }
-    
-    .dark {
-        /* Developer Tool Color System - Dark Mode (Default) */
-        --background: 222 47% 11%;
-        --foreground: 220 20% 97%;
-        --card: 222 40% 14%;
-        --card-foreground: 220 20% 97%;
-        --popover: 222 40% 14%;
-        --popover-foreground: 220 20% 97%;
-        
-        /* Primary: Bright Purple - Enhanced for dark */
-        --primary: 262 70% 60%;
-        --primary-foreground: 0 0% 100%;
-        --primary-glow: 262 70% 70%;
-        
-        /* Secondary: Vivid Cyan - Pop on dark */
-        --secondary: 187 85% 53%;
-        --secondary-foreground: 222 47% 11%;
-        
-        /* Accent: Electric Blue */
-        --accent: 217 91% 60%;
-        --accent-foreground: 0 0% 100%;
-        
-        /* Success: Bright Green */
-        --success: 142 71% 50%;
-        --success-foreground: 222 47% 11%;
-        
-        /* Warning: Bright Amber */
-        --warning: 38 92% 60%;
-        --warning-foreground: 222 47% 11%;
-        
-        --muted: 222 35% 18%;
-        --muted-foreground: 220 15% 65%;
-        
-        --destructive: 0 84% 60%;
-        --destructive-foreground: 0 0% 98%;
-        --border: 222 30% 22%;
-        --input: 222 30% 22%;
-        --ring: 262 70% 60%;
-        
-        /* Gradients for dark mode */
-        --gradient-primary: linear-gradient(135deg, hsl(262 70% 60%), hsl(217 91% 60%));
-        --gradient-accent: linear-gradient(135deg, hsl(187 85% 53%), hsl(262 70% 60%));
-        --gradient-subtle: linear-gradient(180deg, hsl(222 40% 14%), hsl(222 35% 18%));
-        
-        /* Enhanced shadows for dark mode */
-        --shadow-sm: 0 1px 2px 0 hsl(0 0% 0% / 0.3);
-        --shadow-md: 0 4px 6px -1px hsl(0 0% 0% / 0.4), 0 2px 4px -1px hsl(0 0% 0% / 0.3);
-        --shadow-lg: 0 10px 15px -3px hsl(0 0% 0% / 0.5), 0 4px 6px -2px hsl(0 0% 0% / 0.4);
-        --shadow-glow: 0 0 40px hsl(262 70% 60% / 0.4);
-        --shadow-glow-cyan: 0 0 40px hsl(187 85% 53% / 0.4);
+        --radius: 0.5rem;
     }
 }
 
@@ -140,92 +73,116 @@ code, pre {
     * {
         @apply border-border;
     }
+    
     body {
         @apply bg-background text-foreground;
     }
+    
+    /* Typography scale */
+    h1 { @apply text-2xl font-semibold tracking-tight; }
+    h2 { @apply text-xl font-semibold tracking-tight; }
+    h3 { @apply text-base font-medium; }
+    
+    /* Subtle focus states */
+    *:focus-visible {
+        @apply outline-none ring-1 ring-primary/50 ring-offset-1 ring-offset-background;
+    }
 }
 
-/* Custom scrollbar for code areas */
+/* Minimal scrollbar */
 @layer components {
     .custom-scrollbar::-webkit-scrollbar {
-        width: 8px;
-        height: 8px;
+        width: 6px;
     }
     
     .custom-scrollbar::-webkit-scrollbar-track {
-        @apply bg-muted rounded-full;
+        background: transparent;
     }
     
     .custom-scrollbar::-webkit-scrollbar-thumb {
-        @apply bg-primary/50 rounded-full;
+        background: hsl(var(--border));
+        border-radius: 3px;
     }
     
     .custom-scrollbar::-webkit-scrollbar-thumb:hover {
-        @apply bg-primary;
+        background: hsl(var(--muted-foreground));
     }
 }
 
-/* Glass effect utility */
+/* Page entrance animation - one decisive sequence */
+@keyframes fadeUp {
+    from {
+        opacity: 0;
+        transform: translateY(12px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes revealLine {
+    from { transform: scaleX(0); }
+    to { transform: scaleX(1); }
+}
+
 @layer utilities {
-    .glass {
-        background: hsl(var(--card) / 0.7);
-        backdrop-filter: blur(12px);
-        -webkit-backdrop-filter: blur(12px);
+    .animate-in {
+        animation: fadeUp 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        opacity: 0;
     }
     
-    .glass-border {
-        border: 1px solid hsl(var(--border) / 0.5);
+    .delay-1 { animation-delay: 0.05s; }
+    .delay-2 { animation-delay: 0.1s; }
+    .delay-3 { animation-delay: 0.15s; }
+    .delay-4 { animation-delay: 0.2s; }
+    .delay-5 { animation-delay: 0.25s; }
+    
+    .line-reveal {
+        animation: revealLine 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        transform-origin: left;
     }
     
-    .gradient-primary {
-        background: var(--gradient-primary);
+    /* Clean transitions */
+    .transition-base {
+        transition: all 0.15s ease;
     }
     
-    .gradient-accent {
-        background: var(--gradient-accent);
+    /* Subtle hover lift */
+    .hover-lift {
+        @apply transition-base;
+    }
+    .hover-lift:hover {
+        transform: translateY(-1px);
     }
     
-    .shadow-glow {
-        box-shadow: var(--shadow-glow);
+    /* Dot indicator */
+    .status-dot {
+        @apply w-1.5 h-1.5 rounded-full;
     }
-    
-    .shadow-glow-cyan {
-        box-shadow: var(--shadow-glow-cyan);
-    }
-    
-    .transition-smooth {
-        transition: var(--transition-smooth);
+    .status-dot.active {
+        @apply bg-primary;
+        box-shadow: 0 0 8px hsl(var(--primary) / 0.5);
     }
 }
 
+/* Card depth - subtle border, no shadows */
+@layer components {
+    .card-base {
+        @apply bg-card border border-border rounded-lg;
+    }
+    
+    .card-interactive {
+        @apply card-base transition-base;
+    }
+    .card-interactive:hover {
+        @apply border-primary/30 bg-card/80;
+    }
+}
+
+/* Debug wrapper */
 @layer base {
     [data-debug-wrapper="true"] {
         display: contents !important;
-    }
-
-    [data-debug-wrapper="true"] > * {
-        margin-left: inherit;
-        margin-right: inherit;
-        margin-top: inherit;
-        margin-bottom: inherit;
-        padding-left: inherit;
-        padding-right: inherit;
-        padding-top: inherit;
-        padding-bottom: inherit;
-        column-gap: inherit;
-        row-gap: inherit;
-        gap: inherit;
-        border-left-width: inherit;
-        border-right-width: inherit;
-        border-top-width: inherit;
-        border-bottom-width: inherit;
-        border-left-style: inherit;
-        border-right-style: inherit;
-        border-top-style: inherit;
-        border-bottom-style: inherit;
-        border-left-color: inherit;
-        border-right-color: inherit;
-        border-top-color: inherit;
-        border-bottom-color: inherit;
     }
 }

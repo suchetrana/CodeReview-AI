@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Settings, Zap, Clock, TrendingUp, Award, CheckCircle, AlertCircle } from 'lucide-react';
+import { Settings, Clock, TrendingUp, Award, CheckCircle, AlertCircle, ChevronRight, ExternalLink } from 'lucide-react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from './components/ui/card';
 import { Button } from './components/ui/button';
 import { Input } from './components/ui/input';
@@ -7,11 +7,46 @@ import { Label } from './components/ui/label';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from './components/ui/tabs';
 import { Badge } from './components/ui/badge';
 import { ScrollArea } from './components/ui/scroll-area';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from './components/ui/select';
 import { toast } from 'sonner';
 import './App.css';
 
+// AI Provider configurations
+const AI_PROVIDERS = {
+  groq: {
+    name: 'Groq (Free)',
+    placeholder: 'gsk_...',
+    url: 'https://console.groq.com/keys',
+    description: 'Fast & Free tier available - Recommended for testing'
+  },
+  openai: {
+    name: 'OpenAI GPT-4',
+    placeholder: 'sk-...',
+    url: 'https://platform.openai.com/api-keys',
+    description: 'Most capable, requires paid API access'
+  },
+  gemini: {
+    name: 'Google Gemini',
+    placeholder: 'AIza...',
+    url: 'https://aistudio.google.com/app/apikey',
+    description: 'Free tier available with Google account'
+  },
+  claude: {
+    name: 'Claude (Anthropic)',
+    placeholder: 'sk-ant-api03-...',
+    url: 'https://console.anthropic.com/settings/keys',
+    description: 'Excellent for code review, requires paid access'
+  }
+};
+
 function App() {
-  const [apiKey, setApiKey] = useState('');
+  const [provider, setProvider] = useState('groq');
+  const [apiKeys, setApiKeys] = useState({
+    claude: '',
+    openai: '',
+    gemini: '',
+    groq: ''
+  });
   const [isConfigured, setIsConfigured] = useState(false);
   const [reviewHistory, setReviewHistory] = useState([]);
   const [stats, setStats] = useState({
@@ -23,15 +58,25 @@ function App() {
   useEffect(() => {
     // Load API key and history
     loadSettings();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const loadSettings = () => {
     // Check if running in extension context
     if (typeof chrome !== 'undefined' && chrome.storage) {
-      chrome.storage.sync.get(['claudeApiKey'], (result) => {
-        if (result.claudeApiKey) {
-          setApiKey(result.claudeApiKey);
+      chrome.storage.sync.get(['apiProvider', 'claudeApiKey', 'openaiApiKey', 'geminiApiKey', 'groqApiKey'], (result) => {
+        const savedProvider = result.apiProvider || 'groq';
+        setProvider(savedProvider);
+        
+        const keys = {
+          claude: result.claudeApiKey || '',
+          openai: result.openaiApiKey || '',
+          gemini: result.geminiApiKey || '',
+          groq: result.groqApiKey || ''
+        };
+        setApiKeys(keys);
+        
+        // Check if current provider has a key
+        if (keys[savedProvider]) {
           setIsConfigured(true);
         }
       });
@@ -87,21 +132,41 @@ function App() {
     });
   };
 
+  const handleApiKeyChange = (value) => {
+    setApiKeys(prev => ({ ...prev, [provider]: value }));
+  };
+
   const handleSaveApiKey = () => {
-    if (!apiKey || apiKey.trim() === '') {
+    const currentKey = apiKeys[provider];
+    if (!currentKey || currentKey.trim() === '') {
       toast.error('Please enter a valid API key');
       return;
     }
 
     if (typeof chrome !== 'undefined' && chrome.storage) {
-      chrome.storage.sync.set({ claudeApiKey: apiKey }, () => {
+      const saveData = {
+        apiProvider: provider,
+        [`${provider}ApiKey`]: currentKey
+      };
+      
+      chrome.storage.sync.set(saveData, () => {
         setIsConfigured(true);
-        toast.success('API key saved successfully!');
+        toast.success(`${AI_PROVIDERS[provider].name} API key saved!`);
       });
     } else {
       // Mock save for development
       setIsConfigured(true);
-      toast.success('API key saved successfully! (Demo mode)');
+      toast.success(`${AI_PROVIDERS[provider].name} API key saved! (Demo mode)`);
+    }
+  };
+
+  const handleProviderChange = (newProvider) => {
+    setProvider(newProvider);
+    // Check if this provider already has a key saved
+    setIsConfigured(!!apiKeys[newProvider]);
+    
+    if (typeof chrome !== 'undefined' && chrome.storage) {
+      chrome.storage.sync.set({ apiProvider: newProvider });
     }
   };
 
@@ -119,279 +184,276 @@ function App() {
 
   const getRatingColor = (rating) => {
     switch (rating) {
-      case 'Excellent': return 'bg-success/20 text-success border-success/30';
-      case 'Good': return 'bg-primary/20 text-primary border-primary/30';
-      default: return 'bg-warning/20 text-warning border-warning/30';
+      case 'Excellent': return 'bg-success/10 text-success border-success/20';
+      case 'Good': return 'bg-primary/10 text-primary border-primary/20';
+      default: return 'bg-warning/10 text-warning border-warning/20';
     }
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-background via-muted/20 to-background dark">
-      {/* Header */}
-      <div className="glass-border bg-card/50 backdrop-blur-xl border-b">
-        <div className="max-w-7xl mx-auto px-6 py-6">
-          <div className="flex items-center justify-between">
+    <div className="min-h-screen bg-background">
+      {/* Header - Clean, minimal */}
+      <header className="border-b border-border">
+        <div className="max-w-3xl mx-auto px-6 py-5">
+          <div className="flex items-center justify-between animate-in">
             <div className="flex items-center gap-3">
-              <div className="w-12 h-12 rounded-xl bg-gradient-primary flex items-center justify-center shadow-glow">
-                <Zap className="w-6 h-6 text-white" />
+              <div className="w-8 h-8 rounded-md bg-primary flex items-center justify-center">
+                <span className="text-primary-foreground font-semibold text-sm">CR</span>
               </div>
               <div>
-                <h1 className="text-2xl font-bold text-foreground">CodeReview AI</h1>
-                <p className="text-sm text-muted-foreground">FAANG-Level Code Analysis</p>
+                <h1 className="text-lg font-semibold text-foreground tracking-tight">CodeReview</h1>
               </div>
             </div>
             {isConfigured && (
-              <Badge className="bg-success/20 text-success border-success/30">
-                <CheckCircle className="w-3 h-3 mr-1" />
-                Configured
-              </Badge>
+              <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                <span className="status-dot active"></span>
+                <span>{AI_PROVIDERS[provider].name.split(' ')[0]}</span>
+              </div>
             )}
           </div>
         </div>
-      </div>
+      </header>
 
-      <div className="max-w-7xl mx-auto px-6 py-8">
+      {/* Accent line */}
+      <div className="h-px bg-primary/30 line-reveal"></div>
+
+      <main className="max-w-3xl mx-auto px-6 py-8">
         <Tabs defaultValue={isConfigured ? "dashboard" : "settings"} className="w-full">
-          <TabsList className="grid w-full max-w-md mx-auto grid-cols-2 mb-8">
-            <TabsTrigger value="dashboard">Dashboard</TabsTrigger>
-            <TabsTrigger value="settings">Settings</TabsTrigger>
+          <TabsList className="w-full max-w-xs bg-muted/50 border border-border p-1 rounded-lg mb-8 animate-in delay-1">
+            <TabsTrigger value="dashboard" className="flex-1 text-sm">Overview</TabsTrigger>
+            <TabsTrigger value="settings" className="flex-1 text-sm">Setup</TabsTrigger>
           </TabsList>
 
           {/* Dashboard Tab */}
           <TabsContent value="dashboard" className="space-y-6">
             {!isConfigured ? (
-              <Card className="glass-border">
-                <CardHeader>
-                  <CardTitle className="flex items-center gap-2">
+              <div className="card-base p-6 animate-in delay-2">
+                <div className="flex items-start gap-4">
+                  <div className="w-10 h-10 rounded-lg bg-warning/10 flex items-center justify-center flex-shrink-0">
                     <AlertCircle className="w-5 h-5 text-warning" />
-                    Setup Required
-                  </CardTitle>
-                  <CardDescription>
-                    Please configure your Claude API key in the Settings tab to start analyzing code.
-                  </CardDescription>
-                </CardHeader>
-              </Card>
+                  </div>
+                  <div>
+                    <h3 className="font-medium text-foreground mb-1">Setup required</h3>
+                    <p className="text-sm text-muted-foreground">
+                      Add your API key in Setup tab to start reviewing code.
+                    </p>
+                  </div>
+                </div>
+              </div>
             ) : (
               <>
-                {/* Stats Cards */}
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                  <Card className="glass-border transition-smooth hover:shadow-glow-cyan">
-                    <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                      <CardTitle className="text-sm font-medium text-muted-foreground">
-                        Total Reviews
-                      </CardTitle>
-                      <Award className="w-4 h-4 text-secondary" />
-                    </CardHeader>
-                    <CardContent>
-                      <div className="text-3xl font-bold text-foreground">{stats.totalReviews}</div>
-                      <p className="text-xs text-muted-foreground mt-1">
-                        Code submissions analyzed
-                      </p>
-                    </CardContent>
-                  </Card>
-
-                  <Card className="glass-border transition-smooth hover:shadow-glow">
-                    <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                      <CardTitle className="text-sm font-medium text-muted-foreground">
-                        Average Score
-                      </CardTitle>
-                      <TrendingUp className="w-4 h-4 text-primary" />
-                    </CardHeader>
-                    <CardContent>
-                      <div className="text-3xl font-bold text-foreground">{stats.avgScore}%</div>
-                      <p className="text-xs text-muted-foreground mt-1">
-                        Code quality rating
-                      </p>
-                    </CardContent>
-                  </Card>
-
-                  <Card className="glass-border transition-smooth hover:shadow-glow">
-                    <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                      <CardTitle className="text-sm font-medium text-muted-foreground">
-                        Top Complexity
-                      </CardTitle>
-                      <Clock className="w-4 h-4 text-accent" />
-                    </CardHeader>
-                    <CardContent>
-                      <div className="text-3xl font-bold text-foreground font-mono">{stats.topComplexity}</div>
-                      <p className="text-xs text-muted-foreground mt-1">
-                        Most common time complexity
-                      </p>
-                    </CardContent>
-                  </Card>
+                {/* Stats - Minimal grid */}
+                <div className="grid grid-cols-3 gap-4 animate-in delay-2">
+                  <div className="card-base p-4 hover-lift">
+                    <p className="text-xs text-muted-foreground uppercase tracking-wide mb-2">Reviews</p>
+                    <p className="text-2xl font-semibold text-foreground">{stats.totalReviews}</p>
+                  </div>
+                  <div className="card-base p-4 hover-lift">
+                    <p className="text-xs text-muted-foreground uppercase tracking-wide mb-2">Avg Score</p>
+                    <p className="text-2xl font-semibold text-foreground">{stats.avgScore}<span className="text-sm text-muted-foreground">%</span></p>
+                  </div>
+                  <div className="card-base p-4 hover-lift">
+                    <p className="text-xs text-muted-foreground uppercase tracking-wide mb-2">Complexity</p>
+                    <p className="text-2xl font-semibold text-foreground mono">{stats.topComplexity}</p>
+                  </div>
                 </div>
 
-                {/* Review History */}
-                <Card className="glass-border">
-                  <CardHeader>
-                    <CardTitle>Recent Reviews</CardTitle>
-                    <CardDescription>
-                      Your latest code analysis results
-                    </CardDescription>
-                  </CardHeader>
-                  <CardContent>
-                    <ScrollArea className="h-[400px] custom-scrollbar">
-                      {reviewHistory.length === 0 ? (
-                        <div className="text-center py-12">
-                          <Zap className="w-12 h-12 text-muted-foreground mx-auto mb-4 opacity-50" />
-                          <p className="text-muted-foreground mb-2">No reviews yet</p>
-                          <p className="text-sm text-muted-foreground">
-                            Visit a coding platform and click the floating ⚡ button to analyze your code
-                          </p>
-                        </div>
-                      ) : (
-                        <div className="space-y-4">
-                          {reviewHistory.map((review, index) => (
-                            <div
-                              key={index}
-                              className="p-4 rounded-lg glass-border transition-smooth hover:bg-muted/50"
-                            >
-                              <div className="flex items-start justify-between mb-2">
-                                <div>
-                                  <h3 className="font-semibold text-foreground">
-                                    {review.problemTitle}
-                                  </h3>
-                                  <p className="text-sm text-muted-foreground">
-                                    {review.language} • {formatTimestamp(review.timestamp)}
-                                  </p>
-                                </div>
-                                <Badge className={getRatingColor(review.analysis?.overallRating)}>
-                                  {review.analysis?.overallRating || 'N/A'}
-                                </Badge>
+                {/* Review History - Clean list */}
+                <div className="card-base animate-in delay-3">
+                  <div className="p-4 border-b border-border">
+                    <h2 className="font-medium text-foreground">Recent</h2>
+                  </div>
+                  <ScrollArea className="h-[360px] custom-scrollbar">
+                    {reviewHistory.length === 0 ? (
+                      <div className="p-8 text-center">
+                        <p className="text-muted-foreground text-sm mb-1">No reviews yet</p>
+                        <p className="text-xs text-muted-foreground/60">
+                          Click the floating button on any coding platform
+                        </p>
+                      </div>
+                    ) : (
+                      <div className="divide-y divide-border">
+                        {reviewHistory.map((review, index) => (
+                          <div key={index} className="p-4 transition-base hover:bg-muted/30">
+                            <div className="flex items-start justify-between mb-2">
+                              <div>
+                                <h3 className="font-medium text-foreground text-sm">
+                                  {review.problemTitle}
+                                </h3>
+                                <p className="text-xs text-muted-foreground">
+                                  {review.language} · {formatTimestamp(review.timestamp)}
+                                </p>
                               </div>
-                              <div className="grid grid-cols-2 gap-4 mt-3">
-                                <div>
-                                  <p className="text-xs text-muted-foreground">Time Complexity</p>
-                                  <p className="text-sm font-mono text-secondary">
-                                    {review.analysis?.timeComplexity?.result || 'N/A'}
-                                  </p>
-                                </div>
-                                <div>
-                                  <p className="text-xs text-muted-foreground">Space Complexity</p>
-                                  <p className="text-sm font-mono text-secondary">
-                                    {review.analysis?.spaceComplexity?.result || 'N/A'}
-                                  </p>
-                                </div>
+                              <Badge variant="outline" className={`text-xs ${getRatingColor(review.analysis?.overallRating)}`}>
+                                {review.analysis?.overallRating || 'N/A'}
+                              </Badge>
+                            </div>
+                            <div className="flex gap-6 mt-3">
+                              <div>
+                                <p className="text-xs text-muted-foreground">Time</p>
+                                <p className="text-sm mono text-foreground">
+                                  {review.analysis?.timeComplexity?.result || '—'}
+                                </p>
+                              </div>
+                              <div>
+                                <p className="text-xs text-muted-foreground">Space</p>
+                                <p className="text-sm mono text-foreground">
+                                  {review.analysis?.spaceComplexity?.result || '—'}
+                                </p>
                               </div>
                             </div>
-                          ))}
-                        </div>
-                      )}
-                    </ScrollArea>
-                  </CardContent>
-                </Card>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </ScrollArea>
+                </div>
               </>
             )}
           </TabsContent>
 
           {/* Settings Tab */}
           <TabsContent value="settings" className="space-y-6">
-            <Card className="glass-border">
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2">
-                  <Settings className="w-5 h-5 text-primary" />
-                  API Configuration
-                </CardTitle>
-                <CardDescription>
-                  Configure your Claude API key to enable code analysis
-                </CardDescription>
-              </CardHeader>
-              <CardContent className="space-y-4">
+            {/* API Configuration */}
+            <div className="card-base animate-in delay-2">
+              <div className="p-4 border-b border-border">
+                <h2 className="font-medium text-foreground">API Configuration</h2>
+              </div>
+              <div className="p-4 space-y-4">
                 <div className="space-y-2">
-                  <Label htmlFor="apiKey">Claude API Key</Label>
-                  <Input
-                    id="apiKey"
-                    type="password"
-                    placeholder="sk-ant-api03-..."
-                    value={apiKey}
-                    onChange={(e) => setApiKey(e.target.value)}
-                    className="font-mono"
-                  />
-                  <p className="text-xs text-muted-foreground">
-                    Get your API key from{' '}
-                    <a
-                      href="https://console.anthropic.com/settings/keys"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="text-primary hover:underline"
-                    >
-                      console.anthropic.com
-                    </a>
-                  </p>
+                  <Label className="text-xs text-muted-foreground uppercase tracking-wide">Provider</Label>
+                  <Select value={provider} onValueChange={handleProviderChange}>
+                    <SelectTrigger className="w-full bg-muted/30 border-border">
+                      <SelectValue placeholder="Select provider" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="groq">
+                        <span className="flex items-center gap-2">
+                          <span className="status-dot bg-emerald-500"></span>
+                          Groq · Free
+                        </span>
+                      </SelectItem>
+                      <SelectItem value="gemini">
+                        <span className="flex items-center gap-2">
+                          <span className="status-dot bg-blue-500"></span>
+                          Gemini · Free
+                        </span>
+                      </SelectItem>
+                      <SelectItem value="openai">
+                        <span className="flex items-center gap-2">
+                          <span className="status-dot bg-emerald-400"></span>
+                          OpenAI · Paid
+                        </span>
+                      </SelectItem>
+                      <SelectItem value="claude">
+                        <span className="flex items-center gap-2">
+                          <span className="status-dot bg-orange-500"></span>
+                          Claude · Paid
+                        </span>
+                      </SelectItem>
+                    </SelectContent>
+                  </Select>
+                  <p className="text-xs text-muted-foreground">{AI_PROVIDERS[provider].description}</p>
                 </div>
+
+                <div className="space-y-2">
+                  <Label className="text-xs text-muted-foreground uppercase tracking-wide">API Key</Label>
+                  <Input
+                    type="password"
+                    placeholder={AI_PROVIDERS[provider].placeholder}
+                    value={apiKeys[provider]}
+                    onChange={(e) => handleApiKeyChange(e.target.value)}
+                    className="bg-muted/30 border-border mono text-sm"
+                  />
+                  <a
+                    href={AI_PROVIDERS[provider].url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1 text-xs text-primary hover:underline"
+                  >
+                    Get API key <ExternalLink className="w-3 h-3" />
+                  </a>
+                </div>
+
                 <Button
                   onClick={handleSaveApiKey}
-                  className="w-full gradient-primary text-white hover:opacity-90"
+                  className="w-full bg-primary text-primary-foreground hover:bg-primary/90"
                 >
-                  Save API Key
+                  Save Configuration
                 </Button>
-              </CardContent>
-            </Card>
 
-            <Card className="glass-border">
-              <CardHeader>
-                <CardTitle>How to Use</CardTitle>
-                <CardDescription>
-                  Get started with CodeReview AI in 3 simple steps
-                </CardDescription>
-              </CardHeader>
-              <CardContent>
-                <ol className="space-y-4">
-                  <li className="flex gap-3">
-                    <div className="flex-shrink-0 w-8 h-8 rounded-full bg-primary/20 text-primary flex items-center justify-center font-bold">
-                      1
-                    </div>
-                    <div>
-                      <p className="font-medium text-foreground">Visit a Coding Platform</p>
-                      <p className="text-sm text-muted-foreground">
-                        Navigate to LeetCode, HackerRank, or any supported coding platform
-                      </p>
-                    </div>
-                  </li>
-                  <li className="flex gap-3">
-                    <div className="flex-shrink-0 w-8 h-8 rounded-full bg-secondary/20 text-secondary flex items-center justify-center font-bold">
-                      2
-                    </div>
-                    <div>
-                      <p className="font-medium text-foreground">Write Your Code</p>
-                      <p className="text-sm text-muted-foreground">
-                        Solve the problem using JavaScript in the code editor
-                      </p>
-                    </div>
-                  </li>
-                  <li className="flex gap-3">
-                    <div className="flex-shrink-0 w-8 h-8 rounded-full bg-accent/20 text-accent flex items-center justify-center font-bold">
-                      3
-                    </div>
-                    <div>
-                      <p className="font-medium text-foreground">Click the Lightning Button</p>
-                      <p className="text-sm text-muted-foreground">
-                        Click the floating ⚡ button to get instant AI-powered code review
-                      </p>
-                    </div>
-                  </li>
+                {isConfigured && (
+                  <div className="flex items-center gap-2 p-3 rounded-md bg-success/5 border border-success/10">
+                    <CheckCircle className="w-4 h-4 text-success" />
+                    <span className="text-sm text-success">Connected to {AI_PROVIDERS[provider].name}</span>
+                  </div>
+                )}
+              </div>
+            </div>
+
+            {/* Quick Guide */}
+            <div className="card-base animate-in delay-3">
+              <div className="p-4 border-b border-border">
+                <h2 className="font-medium text-foreground">How it works</h2>
+              </div>
+              <div className="p-4">
+                <ol className="space-y-3">
+                  {[
+                    { step: '01', text: 'Open any coding platform (LeetCode, HackerRank, etc.)' },
+                    { step: '02', text: 'Write your solution in the editor' },
+                    { step: '03', text: 'Click the floating button to analyze' }
+                  ].map((item, i) => (
+                    <li key={i} className="flex items-center gap-3">
+                      <span className="text-xs mono text-primary">{item.step}</span>
+                      <span className="text-sm text-muted-foreground">{item.text}</span>
+                    </li>
+                  ))}
                 </ol>
-              </CardContent>
-            </Card>
+              </div>
+            </div>
 
-            <Card className="glass-border border-primary/30">
-              <CardHeader>
-                <CardTitle className="text-primary">Supported Platforms</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <div className="grid grid-cols-2 gap-3">
+            {/* Supported Platforms - Compact */}
+            <div className="card-base animate-in delay-4">
+              <div className="p-4 border-b border-border flex items-center justify-between">
+                <h2 className="font-medium text-foreground">Platforms</h2>
+                <span className="text-xs text-muted-foreground">8 supported</span>
+              </div>
+              <div className="p-4">
+                <div className="flex flex-wrap gap-2">
                   {['LeetCode', 'HackerRank', 'CodeForces', 'CodeChef', 'AtCoder', 'TopCoder', 'Exercism', 'HackerEarth'].map(platform => (
-                    <div key={platform} className="flex items-center gap-2 p-2 rounded-lg bg-muted/50">
-                      <CheckCircle className="w-4 h-4 text-success" />
-                      <span className="text-sm text-foreground">{platform}</span>
-                    </div>
+                    <span key={platform} className="px-2 py-1 text-xs rounded bg-muted/50 text-muted-foreground border border-border">
+                      {platform}
+                    </span>
                   ))}
                 </div>
-              </CardContent>
-            </Card>
+              </div>
+            </div>
+
+            {/* Languages - Minimal */}
+            <div className="card-base animate-in delay-5">
+              <div className="p-4 border-b border-border flex items-center justify-between">
+                <h2 className="font-medium text-foreground">Languages</h2>
+                <span className="text-xs text-muted-foreground">20+ supported</span>
+              </div>
+              <div className="p-4">
+                <div className="flex flex-wrap gap-2">
+                  {['JavaScript', 'TypeScript', 'Python', 'Java', 'C++', 'Go', 'Rust', 'Ruby'].map(lang => (
+                    <span key={lang} className="px-2 py-1 text-xs rounded bg-muted/50 text-muted-foreground border border-border mono">
+                      {lang}
+                    </span>
+                  ))}
+                  <span className="px-2 py-1 text-xs rounded bg-muted/50 text-muted-foreground border border-border">
+                    +12 more
+                  </span>
+                </div>
+              </div>
+            </div>
           </TabsContent>
         </Tabs>
-      </div>
+      </main>
+
+      {/* Footer accent */}
+      <div className="fixed bottom-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-primary/20 to-transparent"></div>
     </div>
   );
 }

@@ -4,6 +4,14 @@
 .idea/
 .vscode/
 
+
+# Never commit secrets
+keys/
+# If there are env files anywhere:
+*.env
+.env
+.env.*
+
 # Dependencies
 node_modules/
 /node_modules
@@ -51,7 +59,7 @@ __pycache__/
 *pyc*
 venv/
 .venv/
-
+.env/
 # Development tools
 chainlit.md
 .chainlit
